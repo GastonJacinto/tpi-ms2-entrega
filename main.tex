@@ -1,0 +1,243 @@
+\documentclass[12pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[spanish]{babel}
+\usepackage[a4paper,margin=2.5cm]{geometry}
+\usepackage{hyperref}
+\usepackage{fancyhdr}
+\usepackage{longtable}
+\usepackage{xcolor}
+
+\hypersetup{colorlinks=true,linkcolor=blue,urlcolor=blue}
+\setlength{\headheight}{15pt}
+\setlength{\parskip}{5pt}
+\setlength{\parindent}{0pt}
+\renewcommand{\arraystretch}{1.18}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{Metodología de Sistemas II}
+\fancyhead[R]{Gestión de solicitudes académicas}
+\fancyfoot[C]{\thepage}
+
+\begin{document}
+
+% Completar los campos entre corchetes antes de entregar.
+\begin{titlepage}
+  \centering
+  \vspace*{2cm}
+  {\Large Tecnicatura Universitaria en Programación\\A distancia\par}
+  \vspace{2.5cm}
+  {\LARGE\bfseries Evolución profesional de un sistema existente\par}
+  \vspace{0.5cm}
+  {\Large Calidad, deuda técnica, refactoring y revisión técnica\par}
+  \vspace{1.5cm}
+  {\large Sistema de gestión de solicitudes académicas\par}
+  \vfill
+  \begin{tabular}{rl}
+    Materia: & Metodología de Sistemas II \\
+    Comisión: & [Completar] \\
+    Integrante(s): & [Completar nombre y apellido] \\
+    Fecha: & 8 de noviembre de 2026 \\
+  \end{tabular}
+  \vspace*{1.5cm}
+\end{titlepage}
+
+\tableofcontents
+\newpage
+
+\section{Resumen ejecutivo}
+Este trabajo analiza y mejora un módulo acotado para gestionar solicitudes académicas. La versión inicial, guardada en el tag local \texttt{estado-inicial}, permitía registrar, asignar, cambiar estados, buscar y generar reportes, pero concentraba reglas y SQL en una sola clase. El diagnóstico identificó ocho debilidades, incluidas asignaciones con área incorrecta, una transacción incompleta y relaciones que SQLite no hacía cumplir. La versión refactorizada separa el servicio de la persistencia, agrupa los datos de alta en un objeto y valida las operaciones antes de modificar información. Se ejecutaron once pruebas automatizadas sobre SQLite, con casos de persistencia y errores de límite. El trabajo deja el código, la trazabilidad y este informe preparados para revisión; el estudiante debe completar sus datos, validar el contenido y realizar la defensa con su propia voz.
+
+\section{Sistema base y alcance}
+\subsection{Dominio y actores}
+El sistema registra solicitudes de estudiantes dirigidas a un área académica. Cada solicitud tiene estudiante, email de prueba, área, tipo, prioridad, descripción, estado y, de manera opcional, una persona responsable. El actor principal es quien registra o consulta solicitudes; la persona responsable atiende una solicitud asignada.
+
+Se tomó el caso de gestión de solicitudes académicas sugerido en la consigna. Los nombres y correos usados en pruebas son sintéticos; no se cargaron datos personales reales.
+
+\subsection{Alcance funcional}
+Las operaciones verificables son:
+\begin{enumerate}
+  \item Registrar una solicitud en estado Pendiente.
+  \item Cambiar su estado a Pendiente, En revisión o Resuelta.
+  \item Asignar una persona responsable, asociada al área de la solicitud.
+  \item Buscar por texto o estado y listar resultados ordenados por identificador.
+  \item Generar un conteo de solicitudes para cada estado.
+\end{enumerate}
+
+El sistema persiste en SQLite. La versión inicial y la refactorizada usan la misma tecnología para que la comparación se centre en responsabilidades, integridad y legibilidad. La aplicación no implementa autenticación, permisos, notificaciones, interfaz web ni conexión con servicios institucionales; no se presenta como un sistema listo para producción.
+
+\subsection{Tecnologías y repositorio}
+Se usa Python 3.10 o superior, SQLite y las bibliotecas estándar \texttt{sqlite3}, \texttt{dataclasses}, \texttt{enum}, \texttt{typing} y \texttt{unittest}. No se agregaron dependencias externas. El repositorio asociado es \href{https://github.com/GastonJacinto/tpi-ms2}{github.com/GastonJacinto/tpi-ms2}. Los commits y tags de esta intervención son locales y no se publicaron; el enlace remoto debe actualizarse antes de la entrega.
+
+\section{Calidad externa e interna}
+\subsection{Calidad externa}
+Desde la perspectiva del usuario, la funcionalidad es pequeña y visible: cargar una solicitud, localizarla, asignarla, actualizarla y conocer el volumen por estado. La suite inicial cubrió seis caminos centrales. La suite final conserva esos resultados esperados y agrega validaciones para entradas y errores.
+
+\subsection{Calidad interna}
+La primera versión concentraba el esquema SQL, la validación, las reglas, la creación de consultas y el armado del reporte en \texttt{Solicitudes}. En el camino habitual, el programa respondía; al observar áreas distintas de Alumnos o identificadores inexistentes aparecían datos incorrectos o parciales. Además, el servicio dependía de una conexión SQLite concreta, lo que dificultaba aislar reglas y reemplazar el almacenamiento.
+
+La calidad interna afecta cuánto cuesta corregir y extender el módulo. Separar las reglas de las consultas permite localizar los cambios; el mapeo explícito hace más legible la forma de los resultados; y las transacciones junto con claves foráneas activas protegen la consistencia de la información.
+
+\section{Diagnóstico de deuda técnica y code smells}
+El diagnóstico se realizó sobre la revisión marcada por el tag \texttt{estado-inicial}. Las líneas siguientes corresponden a \texttt{requests\_manager.py} en esa revisión. La prioridad Alta indica riesgo directo de integridad o freno importante para evolucionar; Media indica costo de comprensión y mantenimiento.
+
+\begin{longtable}{|p{0.08\textwidth}|p{0.21\textwidth}|p{0.48\textwidth}|p{0.10\textwidth}|}
+\hline
+\textbf{ID} & \textbf{Ubicación} & \textbf{Debilidad, impacto y riesgo} & \textbf{Prioridad} \\
+\hline
+DT-01 & Clase \texttt{Solicitudes}, líneas 25--101 & Una clase crea el esquema, valida, ejecuta SQL, arma resultados y cuenta estados. Cambiar una responsabilidad puede afectar a las demás y aumenta el riesgo de regresión. & Alta \\
+\hline
+DT-02 & \texttt{registrar}, línea 49 & Seis argumentos posicionales describen una solicitud. Es fácil invertir u omitir valores cuando se incorpora un campo. & Media \\
+\hline
+DT-03 & Constructor y métodos, líneas 28--100 & La lógica construye y usa directamente \texttt{sqlite3.Connection}; el acoplamiento dificulta probar reglas por separado o sustituir la persistencia. & Alta \\
+\hline
+DT-04 & \texttt{asignar\_responsable}, línea 72 & El área se fija en \texttt{Alumnos} aun si la solicitud corresponde a otra área. El resultado puede ser un dato funcionalmente falso. & Alta \\
+\hline
+DT-05 & \texttt{asignar\_responsable}, líneas 72--76 & Inserta al responsable y confirma antes de comprobar si existe la solicitud. Para ID 999 se observó el error esperado y una fila huérfana. & Alta \\
+\hline
+DT-06 & \texttt{registrar}, líneas 52--58 & Cada solicitud inserta una nueva fila de estudiante, incluso si ya hay una con el mismo email. Se duplica información y aumenta el riesgo de inconsistencias. & Media \\
+\hline
+DT-07 & \texttt{buscar}, líneas 79--92 & La composición de filtros SQL y el mapeo de filas se mezclan con la operación de búsqueda. La conversión final ocupa una línea extensa y cuesta revisar. & Media \\
+\hline
+DT-08 & Esquema líneas 31--45 y conexión línea 29 & Las claves foráneas se declararon, pero SQLite no las hace cumplir por defecto y la conexión no las activó. Las relaciones no protegían los datos. & Alta \\
+\hline
+\end{longtable}
+
+La comprobación directa de la versión inicial produjo \texttt{orphan\_responsibles=1} al asignar el ID inexistente 999 y \texttt{baseline\_foreign\_keys=0}. Estos resultados sustentan DT-05 y DT-08; no son conclusiones basadas únicamente en la lectura del código.
+
+\section{Aplicación de SOLID y Clean Code}
+\begin{longtable}{|p{0.13\textwidth}|p{0.34\textwidth}|p{0.40\textwidth}|}
+\hline
+\textbf{Principio} & \textbf{Aplicación} & \textbf{Evidencia y límite} \\
+\hline
+SRP & Se separan modelos, servicio, repositorio y CLI. & Cada módulo tiene un motivo de cambio principal; no se añadió una capa de presentación innecesaria. \\
+\hline
+OCP & El servicio recibe el protocolo \texttt{SolicitudRepository}. & Se puede agregar otro adaptador conforme al contrato sin modificar las reglas. No se implementó un segundo motor. \\
+\hline
+LSP & El adaptador SQLite satisface las operaciones declaradas por el protocolo. & Las pruebas ejecutan el contrato mediante SQLite. No existe una segunda implementación que pruebe sustitución entre adaptadores. \\
+\hline
+ISP & El contrato enumera solo operaciones que el servicio necesita. & No obliga a exponer funciones de administración de esquema o detalles de SQL al servicio. \\
+\hline
+DIP & \texttt{Solicitudes} depende del protocolo y recibe el adaptador por constructor. & La implementación por defecto es SQLite; la dependencia puede reemplazarse en pruebas o en una evolución futura. \\
+\hline
+Clean Code & Se usan nombres de operaciones concretos, un objeto de entrada y métodos breves para mapear y validar. & Los valores SQL se pasan como parámetros; los errores de IDs y estados inválidos son explícitos. \\
+\hline
+\end{longtable}
+
+No se fuerza un ejemplo de cada principio más allá de lo que el tamaño del módulo justifica. OCP y LSP quedan demostrados a nivel de contrato; añadir un segundo almacenamiento sería un trabajo distinto.
+
+\section{Refactorings aplicados}
+\begin{longtable}{|p{0.08\textwidth}|p{0.25\textwidth}|p{0.51\textwidth}|p{0.10\textwidth}|}
+\hline
+\textbf{N.º} & \textbf{Refactoring} & \textbf{Antes y después} & \textbf{Evidencia} \\
+\hline
+1 & Move Method / mover responsabilidad & Las sentencias SQL vivían dentro de la clase de aplicación. Se movieron a \texttt{SQLiteSolicitudRepository}; \texttt{Solicitudes} conserva las reglas y delega el acceso a datos. & \texttt{service.py}, \texttt{repository.py} \\
+\hline
+2 & Introduce Parameter Object & La firma inicial recibía seis argumentos. La nueva operación recibe \texttt{SolicitudNueva}, que agrupa los datos relacionados. & Modelos y registro \\
+\hline
+3 & Extract Method & La conversión de una fila a una solicitud se extrajo a \texttt{\_map\_solicitud}; la validación de existencia también queda nombrada. & \texttt{repository.py} \\
+\hline
+4 & Consolidar límites transaccionales & Las escrituras se agrupan con el administrador de contexto de SQLite. La asignación comprueba primero la solicitud y la inserción se revierte ante error. & Prueba sin responsable huérfano \\
+\hline
+5 & Activar integridad referencial & Se activa \texttt{PRAGMA foreign\_keys = ON} al abrir la conexión. & Constructor del repositorio \\
+\hline
+\end{longtable}
+
+\subsection{Fragmentos comparativos}
+La firma inicial hacía depender el orden de seis valores posicionales:
+\begin{verbatim}
+def registrar(self, estudiante, email, area, tipo, prioridad, descripcion):
+    ...
+\end{verbatim}
+
+La versión final agrupa esos datos en un objeto inmutable:
+\begin{verbatim}
+@dataclass(frozen=True)
+class SolicitudNueva:
+    estudiante: str
+    email: str
+    area: str
+    tipo: str
+    prioridad: str
+    descripcion: str
+\end{verbatim}
+
+La consulta ya no asigna al área fija ni inserta antes de validar el ID:
+\begin{verbatim}
+solicitud = self._db.execute(
+    "SELECT area FROM solicitudes WHERE id=?", (solicitud_id,)
+).fetchone()
+if solicitud is None:
+    raise ValueError("Solicitud inexistente")
+\end{verbatim}
+
+Los ejemplos son extractos del código versionado; el repositorio contiene la implementación completa.
+
+\section{Pruebas y verificación del comportamiento}
+Se utilizó \texttt{unittest} con bases SQLite en memoria para las operaciones y una base temporal para verificar persistencia entre aperturas. Antes del refactoring, seis pruebas cubrían los caminos principales y terminaron en OK. Tras el cambio, las once pruebas terminaron en OK. El resultado completo se conserva en \texttt{docs/evidencias/pruebas.md}.
+
+\begin{longtable}{|p{0.07\textwidth}|p{0.60\textwidth}|p{0.18\textwidth}|}
+\hline
+\textbf{N.º} & \textbf{Caso} & \textbf{Resultado final} \\
+\hline
+1 & Registrar y listar una solicitud en estado inicial & Aprobado \\
+\hline
+2 & Cambiar el estado de una solicitud existente & Aprobado \\
+\hline
+3 & Asignar responsable respetando el área de la solicitud & Aprobado \\
+\hline
+4 & Buscar por texto y estado & Aprobado \\
+\hline
+5 & Contar solicitudes por estado & Aprobado \\
+\hline
+6 & Rechazar descripción vacía & Aprobado \\
+\hline
+7 & Rechazar asignación a ID inexistente sin cambiar solicitudes & Aprobado \\
+\hline
+8 & Confirmar que esa asignación no deja un responsable huérfano & Aprobado \\
+\hline
+9 & Reabrir una base temporal y recuperar datos & Aprobado \\
+\hline
+10 & Rechazar estado que no pertenece al catálogo & Aprobado \\
+\hline
+11 & Rechazar cambio de estado para ID inexistente & Aprobado \\
+\hline
+\end{longtable}
+
+La comparación se hace sobre las operaciones observables: alta, cambio, asignación, búsqueda y conteo. La versión final corrige dos defectos detectados en los límites y mantiene las respuestas esperadas para los seis casos iniciales. No se hizo una prueba de carga ni se probó ejecución en una instalación institucional.
+
+\section{Code review profesional}
+Se aplicó un checklist técnico al estado refactorizado. La revisión fue preparatoria y asistida por asistente de IA; no se la presenta como revisión independiente de otro integrante. El detalle y las limitaciones están en \texttt{docs/code-review.md}.
+
+Se verificaron validaciones, consultas parametrizadas, claves foráneas, transacciones, orden estable, datos sintéticos y persistencia. El feedback principal fue corregir el área fija, evitar filas huérfanas y activar la integridad referencial. Los cambios tienen pruebas de regresión. Los criterios de aceptación son: las once pruebas terminan en OK; las operaciones se ofrecen desde CLI; errores de ID y estado son explícitos; y el historial conserva los tags requeridos.
+
+\section{Conclusiones y mejoras futuras}
+La comparación muestra que una función correcta en el recorrido habitual no alcanza para asegurar que sea fácil de mantener o que proteja los datos en los casos límite. Al mover el SQL a un repositorio y agrupar los datos de entrada, la clase de aplicación queda centrada en las reglas. Las pruebas de persistencia y error hacen más visible qué se espera conservar durante cambios posteriores.
+
+El alcance es deliberadamente acotado. Como mejoras futuras se podrían definir catálogos institucionales para tipos y prioridades, incorporar autenticación y autorización, construir una interfaz web y planificar migraciones de esquema. Esas tareas requieren decisiones y validaciones fuera de este TPI; no se simularon en el prototipo.
+
+\subsection{Reflexión individual editable}
+\textit{Borrador para que cada integrante lo revise y reescriba con su experiencia:} “Al trabajar con este módulo comprendí que una refactorización debe apoyarse en evidencia y pruebas para distinguir una mejora interna de un cambio funcional. El caso de la asignación mostró que también hay que probar los errores y los datos que deja una operación fallida. Para una próxima evolución, primero revisaría las reglas reales de las áreas y prioridades antes de ampliar el sistema.”
+
+\section{Anexos y enlaces}
+\subsection{Repositorio y trazabilidad}
+Repositorio: \href{https://github.com/GastonJacinto/tpi-ms2}{https://github.com/GastonJacinto/tpi-ms2}. Los tags locales cubren \texttt{estado-inicial}, \texttt{estadorefactorizado}, \texttt{etapa-diagnostico}, \texttt{etapa-refactoring}, \texttt{etapa-pruebas} y \texttt{etapa-docs}. Como no se hizo push, los tags y commits nuevos todavía no aparecen en GitHub. Antes de entregar, publicar la rama y sus tags, y comprobar que los enlaces sean accesibles.
+
+\subsection{Video y participación}
+Enlace al video: [Completar al publicarlo]. Duración sugerida: 10 a 15 minutos. Presentar problema, versión base, ocho observaciones, cambios, pruebas, revisión y conclusiones. La voz y la explicación deben ser propias. Completar la contribución de cada integrante:
+
+\begin{longtable}{|p{0.30\textwidth}|p{0.57\textwidth}|}
+\hline
+\textbf{Integrante} & \textbf{Contribución a confirmar} \\
+\hline
+[Nombre y apellido] & [Completar con las tareas realizadas y lo que expondrá en la defensa] \\
+\hline
+\end{longtable}
+
+\subsection{Uso de inteligencia artificial}
+Se utilizó asistente de IA para revisar la consigna y el repositorio, proponer y escribir el módulo de ejemplo, preparar pruebas, refactorizar y redactar borradores técnicos. El grado de intervención fue alto en el código y el texto inicial. El estudiante debe verificar el contenido, editar la reflexión personal y demostrar comprensión. El registro de prompts y actividades está en \texttt{docs/anexos/prompts-ia.md}. La conversación permanece en el chat de trabajo; si se exige evidencia visual, adjuntar una captura o exportación PDF antes de entregar.
+
+\subsection{Material complementario}
+El repo incluye README, diagnóstico, diagrama Mermaid, checklist de revisión, registro de IA y pruebas. La consigna también pide ZIP y evidencias para el envío final; preparar el paquete definitivo después de revisar y completar los campos pendientes.
+
+\end{document}
