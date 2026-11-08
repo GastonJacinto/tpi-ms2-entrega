@@ -1,0 +1,16 @@
+test_asignacion_invalida_no_deja_responsable_huerfano (test_requests.SolicitudesTests.test_asignacion_invalida_no_deja_responsable_huerfano) ... ok
+test_asignar_a_solicitud_inexistente_falla_sin_cambiar_datos (test_requests.SolicitudesTests.test_asignar_a_solicitud_inexistente_falla_sin_cambiar_datos) ... ok
+test_asignar_responsable_conserva_area_de_solicitud (test_requests.SolicitudesTests.test_asignar_responsable_conserva_area_de_solicitud) ... ok
+test_buscar_filtra_por_estado_y_texto (test_requests.SolicitudesTests.test_buscar_filtra_por_estado_y_texto) ... ok
+test_cambiar_estado (test_requests.SolicitudesTests.test_cambiar_estado) ... ok
+test_cambiar_estado_de_solicitud_inexistente_falla (test_requests.SolicitudesTests.test_cambiar_estado_de_solicitud_inexistente_falla) ... ok
+test_persistencia_entre_aperturas (test_requests.SolicitudesTests.test_persistencia_entre_aperturas) ... ok
+test_rechaza_datos_requeridos_vacios (test_requests.SolicitudesTests.test_rechaza_datos_requeridos_vacios) ... ok
+test_rechaza_estado_que_no_pertenece_al_catalogo (test_requests.SolicitudesTests.test_rechaza_estado_que_no_pertenece_al_catalogo) ... ok
+test_registrar_y_listar_solicitud (test_requests.SolicitudesTests.test_registrar_y_listar_solicitud) ... ok
+test_reporte_cuenta_por_estado (test_requests.SolicitudesTests.test_reporte_cuenta_por_estado) ... ok
+
+----------------------------------------------------------------------
+Ran 11 tests in 0.025s
+
+OK

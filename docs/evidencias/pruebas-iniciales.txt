@@ -1,0 +1,11 @@
+test_asignar_responsable (test_requests.SolicitudesTests.test_asignar_responsable) ... ok
+test_buscar_filtra_por_estado_y_texto (test_requests.SolicitudesTests.test_buscar_filtra_por_estado_y_texto) ... ok
+test_cambiar_estado (test_requests.SolicitudesTests.test_cambiar_estado) ... ok
+test_rechaza_datos_requeridos_vacios (test_requests.SolicitudesTests.test_rechaza_datos_requeridos_vacios) ... ok
+test_registrar_y_listar_solicitud (test_requests.SolicitudesTests.test_registrar_y_listar_solicitud) ... ok
+test_reporte_cuenta_por_estado (test_requests.SolicitudesTests.test_reporte_cuenta_por_estado) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 0.002s
+
+OK
