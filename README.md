@@ -33,7 +33,7 @@ La suite verifica registro, cambio de estado, asignación, búsqueda, reporte, v
 - `requests_manager/cli.py`: interfaz de consola.
 - `tests/`: pruebas automatizadas.
 - `docs/`: diagnóstico, arquitectura, revisión y evidencias.
-- `main.tex`: informe preparado para Overleaf; bloques de código usan `verbatim`.
+- `main.tex`: informe agregado a la plantilla original; conserva las dependencias `aux.tex`, `portrait.tex` y `test2.png` del proyecto Overleaf. Los bloques de código usan `verbatim`.
 
 ## Hitos del TPI
 

@@ -1,49 +1,63 @@
-\documentclass[12pt,a4paper]{article}
+\documentclass[12pt]{article}
+\input{aux.tex}
 \usepackage[utf8]{inputenc}
-\usepackage[T1]{fontenc}
-\usepackage[spanish]{babel}
-\usepackage[a4paper,margin=2.5cm]{geometry}
+\usepackage{graphicx}
 \usepackage{hyperref}
 \usepackage{fancyhdr}
+\usepackage{eso-pic}
+\usepackage{atbegshi}
+\usepackage{float}
 \usepackage{longtable}
-\usepackage{xcolor}
+\usepackage{titlesec}
+\usepackage{tikz}
+\usepackage{venndiagram}
+\usepackage{amsmath}
+\usepackage{multirow}
+\usepackage[spanish]{babel}
+\usepackage{tabularx} 
+\usepackage{geometry}
 
-\hypersetup{colorlinks=true,linkcolor=blue,urlcolor=blue}
-\setlength{\headheight}{15pt}
-\setlength{\parskip}{5pt}
-\setlength{\parindent}{0pt}
-\renewcommand{\arraystretch}{1.18}
-\pagestyle{fancy}
+
+\renewcommand{\contentsname}{Contenido}
+\setlength{\headheight}{1.6cm}
+
+\newcommand{\volverIndice}{\hyperref[sec:index]{\small$\leftarrow$}}
+
+
+% Fondo con imagen en todas las páginas
+\AtBeginShipout{%
+  \AddToShipoutPictureBG{%
+    \put(10.5pt,\dimexpr\paperheight-15.27cm){%
+      \includegraphics[width=\paperwidth]{test2.png}%
+    }%
+  }%
+}
+\newcommand{\titledsubsection}[1]{%
+  \subsection*{#1}%
+  \addcontentsline{toc}{subsection}{#1}%
+}
+
+% Encabezado y pie
+\pagestyle{fancy} 
+\makeatletter
+\let\ps@plain\ps@fancy
+\makeatother
 \fancyhf{}
-\fancyhead[L]{Metodología de Sistemas II}
-\fancyhead[R]{Gestión de solicitudes académicas}
+\fancyhead[L]{\middleText}
+\fancyhead[R]{\leftmark}
 \fancyfoot[C]{\thepage}
 
 \begin{document}
 
-% Completar los campos entre corchetes antes de entregar.
-\begin{titlepage}
-  \centering
-  \vspace*{2cm}
-  {\Large Tecnicatura Universitaria en Programación\\A distancia\par}
-  \vspace{2.5cm}
-  {\LARGE\bfseries Evolución profesional de un sistema existente\par}
-  \vspace{0.5cm}
-  {\Large Calidad, deuda técnica, refactoring y revisión técnica\par}
-  \vspace{1.5cm}
-  {\large Sistema de gestión de solicitudes académicas\par}
-  \vfill
-  \begin{tabular}{rl}
-    Materia: & Metodología de Sistemas II \\
-    Comisión: & [Completar] \\
-    Integrante(s): & [Completar nombre y apellido] \\
-    Fecha: & 8 de noviembre de 2026 \\
-  \end{tabular}
-  \vspace*{1.5cm}
-\end{titlepage}
+% Portada desde archivo externo
+\input{portrait}
 
-\tableofcontents
 \newpage
+\phantomsection
+\label{sec:index}
+\tableofcontents
+\thispagestyle{empty}
+\fancyfoot[L]{\volverIndice}
 
 \section{Resumen ejecutivo}
 Este trabajo analiza y mejora un módulo acotado para gestionar solicitudes académicas. La versión inicial, guardada en el tag local \texttt{estado-inicial}, permitía registrar, asignar, cambiar estados, buscar y generar reportes, pero concentraba reglas y SQL en una sola clase. El diagnóstico identificó ocho debilidades, incluidas asignaciones con área incorrecta, una transacción incompleta y relaciones que SQLite no hacía cumplir. La versión refactorizada separa el servicio de la persistencia, agrupa los datos de alta en un objeto y valida las operaciones antes de modificar información. Se ejecutaron once pruebas automatizadas sobre SQLite, con casos de persistencia y errores de límite. El trabajo deja el código, la trazabilidad y este informe preparados para revisión; el estudiante debe completar sus datos, validar el contenido y realizar la defensa con su propia voz.
