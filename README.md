@@ -33,7 +33,6 @@ La suite verifica registro, cambio de estado, asignación, búsqueda, reporte, v
 - `requests_manager/cli.py`: interfaz de consola.
 - `tests/`: pruebas automatizadas.
 - `docs/`: diagnóstico, arquitectura, revisión y evidencias.
-- `main.tex`: informe agregado a la plantilla original; conserva las dependencias `aux.tex`, `portrait.tex` y `test2.png` del proyecto Overleaf. Los bloques de código usan `verbatim`.
 
 ## Hitos del TPI
 
@@ -42,6 +41,6 @@ El historial permite comparar el prototipo del tag [estado-inicial](https://gith
 - [etapa-diagnostico](https://github.com/GastonJacinto/tpi-ms2-entrega/tree/etapa-diagnostico): diagnóstico de la versión inicial.
 - [etapa-refactoring](https://github.com/GastonJacinto/tpi-ms2-entrega/tree/etapa-refactoring): separación de responsabilidades y correcciones de integridad.
 - [etapa-pruebas](https://github.com/GastonJacinto/tpi-ms2-entrega/tree/etapa-pruebas): pruebas y salidas de ejecución.
-- [etapa-docs](https://github.com/GastonJacinto/tpi-ms2-entrega/tree/etapa-docs): informe fuente y documentación técnica.
+- [etapa-docs](https://github.com/GastonJacinto/tpi-ms2-entrega/tree/etapa-docs): documentación técnica y evidencias de la entrega.
 
-La declaración de uso de IA y la evidencia del intercambio se encuentran en el informe académico.
+El informe académico se entrega por separado, junto con la declaración de uso de IA y la evidencia del intercambio.

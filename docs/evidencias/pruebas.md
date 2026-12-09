@@ -12,7 +12,7 @@ python -m unittest discover -s tests -v
 
 Resultado: 6 pruebas, todas aprobadas. La salida completa está en [`pruebas-iniciales.txt`](pruebas-iniciales.txt).
 
-## Versión refactorzada
+## Versión refactorizada
 
 Desde la raíz del repositorio se ejecutó:
 

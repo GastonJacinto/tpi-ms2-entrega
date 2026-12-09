@@ -2,7 +2,7 @@
 
 ## Caso
 
-Gestión de solicitudes académicas. Se implementan registro, cambio de estado, asignación de responsable, búsqueda por texto/estado y reporte de cantidades por estado. Los datos de prueba son sintéticos.
+Gestión de solicitudes académicas. El menú permite registrar solicitudes, cambiar su estado, asignar un responsable, buscar por texto y consultar un reporte por estado. El servicio también admite filtrar las búsquedas por estado. Los datos de prueba son sintéticos.
 
 ## Componentes
 
@@ -10,7 +10,7 @@ Gestión de solicitudes académicas. Se implementan registro, cambio de estado, 
 flowchart LR
     CLI[CLI] --> Servicio[Servicio Solicitudes]
     Servicio --> Puerto[Contrato SolicitudRepository]
-    Puerto -. implementa .-> SQLite[SQLiteSolicitudRepository]
+    SQLite[SQLiteSolicitudRepository] -. implementa .-> Puerto
     SQLite --> DB[(SQLite)]
     DB --- Estudiantes[Estudiantes]
     DB --- Responsables[Responsables]
