@@ -37,4 +37,11 @@ La suite verifica registro, cambio de estado, asignación, búsqueda, reporte, v
 
 ## Hitos del TPI
 
-Los tags requeridos están creados localmente: `estado-inicial`, `estadorefactorizado`, `etapa-diagnostico`, `etapa-refactoring`, `etapa-pruebas` y `etapa-docs`. Los commits no se publicaron. El enlace remoto es <https://github.com/GastonJacinto/tpi-ms2>; hay que hacer el push final antes de entregar para que allí se vean estos archivos y tags.
+El historial permite comparar el prototipo del tag [estado-inicial](https://github.com/GastonJacinto/tpi-ms2-entrega/tree/estado-inicial) con la versión final del tag [estadorefactorizado](https://github.com/GastonJacinto/tpi-ms2-entrega/tree/estadorefactorizado).
+
+- [etapa-diagnostico](https://github.com/GastonJacinto/tpi-ms2-entrega/tree/etapa-diagnostico): diagnóstico de la versión inicial.
+- [etapa-refactoring](https://github.com/GastonJacinto/tpi-ms2-entrega/tree/etapa-refactoring): separación de responsabilidades y correcciones de integridad.
+- [etapa-pruebas](https://github.com/GastonJacinto/tpi-ms2-entrega/tree/etapa-pruebas): pruebas y salidas de ejecución.
+- [etapa-docs](https://github.com/GastonJacinto/tpi-ms2-entrega/tree/etapa-docs): informe fuente y documentación técnica.
+
+La declaración de uso de IA y la evidencia del intercambio se encuentran en el informe académico.
